@@ -1,0 +1,235 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite, verbatim, float}
+\usepackage{listings}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor, }
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstset{
+	basicstyle=\ttfamily\small,
+	breaklines=true,
+	breakatwhitespace=true,
+	keepspaces=true,
+	frame=single,
+	tabsize=2,
+	columns=fullflexible
+}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+		T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+\onecolumn
+\usepackage[export]{adjustbox}  % in preamble
+\setkeys{Gin}{width=1\textwidth}
+\raggedbottom
+\begin{document}
+
+\title{Problem Set 3: List ADT}
+
+\author{
+	\IEEEauthorblockN{Hong Nhan Nguyen}
+	\IEEEauthorblockA{\textit{COS30008 Friday 13:00 2026} \\
+		Swinburne University of Technology \\
+		Email: 102632476@student.swin.edu.au}
+}
+\maketitle
+
+	\section{Problem 01}
+	The following is the contents related to Problem 1 in ListPS3.h:
+	\begin{lstlisting}[language=C++]
+		// P1
+		
+		List(): fRoot(nullptr), fCount(0) {};                                     // default constructor
+		
+		bool empty() const {
+			return fRoot == nullptr;
+		};	                        // Is list empty?
+		size_t size() const {
+			return fCount;
+		};                		// list size
+		
+		void push_front( const T& aElement ) {
+			if (empty()) {
+				fRoot = new Node( aElement );
+			}
+			else {
+				Node* lNode = new Node( aElement );
+				fRoot->push_front(*lNode);
+				fRoot = lNode;
+			}
+			++fCount;
+		};	    // adds aElement at front
+		
+		Iterator begin() const {
+			return Iterator(fRoot).begin();
+		};                     // return a forward iterator
+		Iterator end() const {
+			return Iterator(fRoot).end();
+		};                       // return a forward end iterator
+		Iterator rbegin() const {
+			return Iterator(fRoot).rbegin();
+		};                    // return a backwards iterator
+		Iterator rend() const {
+			return Iterator(fRoot).rend();
+		};                      // return a backwards end iterator
+	\end{lstlisting}
+	\pagebreak
+	Terminal Result:
+	\begin{figure}[H]
+		\centering
+		\includegraphics{1.png}
+		\caption{Problem 1 Terminal Output}
+	\end{figure}
+		
+	\section{Problem 02}
+	The following is the contents related to Problem 2 in ListPS3.h:
+	\begin{lstlisting}[language=C++]
+		// P2
+		
+		void push_back( const T& aElement ) {
+			if (empty()) {
+				fRoot = new Node( aElement);
+			}
+			else {
+				Node* lastNode = const_cast<Node*>(&fRoot->getPrevious());
+				//lastNode->push_back(*new Node( *new Node(aElement) )); // memory leak
+				lastNode->push_back(*new Node( aElement ));
+			}
+			++fCount;
+		};        // adds aElement at back
+	\end{lstlisting}
+	\pagebreak
+	Terminal Result:
+	\begin{figure}[H]
+		\centering
+		\includegraphics{2.png}
+		\caption{Problem 2 Terminal Output}
+	\end{figure}
+	
+	\section{Problem 03}
+	The following is the contents related to Problem 3 in ListPS3.h:
+	\begin{lstlisting}[language=C++]
+		// P3
+		
+		const T& operator[]( size_t aIndex ) const {
+			if ( aIndex >= size()) {
+				throw std::out_of_range( "Index out of range" );
+			}
+			Iterator lIterator = Iterator(fRoot).begin();
+			for (size_t i = 0; i < aIndex; ++i ) {
+				++lIterator;
+			}
+			return *lIterator;
+		};	// list indexer
+	\end{lstlisting}
+	
+	Terminal Result:
+	\begin{figure}[H]
+		\centering
+		\includegraphics{3.png}
+		\caption{Problem 3 Terminal Output}
+	\end{figure}
+	
+	\section{Problem 04}
+	The following is the contents related to Problem 4 in ListPS3.h:
+	\begin{lstlisting}[language=C++]
+		// P4
+		
+		List( const List& aOtherList ): fRoot(nullptr), fCount(0) {
+			*this = aOtherList;
+		};             // copy constructor
+		List& operator=( const List& aOtherList ) { // illogical no return
+			if (&aOtherList != this) {
+				clear();
+				//this->~List();
+				fRoot = nullptr;
+				fCount = 0;
+				for (auto& payload:aOtherList) {
+					push_back(payload);
+				}
+			}
+			return *this;
+		}
+		
+		// assignment operator
+	\end{lstlisting}
+	
+	Terminal Result:
+	\begin{figure}[H]
+		\centering
+		\includegraphics{4.png}
+		\caption{Problem 4 Terminal Output}
+	\end{figure}
+	\pagebreak
+	\section{Problem 05}
+	The following is the contents related to Problem 5 in ListPS3.h:
+	\begin{lstlisting}[language=C++]
+			// P5
+		
+		List( List&& aOtherList ): fRoot(nullptr), fCount(0) {
+			*this = std::move(aOtherList);
+		};            		// move constructor
+		List& operator=( List&& aOtherList ) {
+			if (&aOtherList != this) {
+				clear();
+				//this->~List();
+				if (aOtherList.fRoot == nullptr) {
+					fRoot = nullptr;
+					fCount = 0;
+				}
+				else {
+					fRoot = aOtherList.fRoot;
+					fCount = aOtherList.fCount;
+					aOtherList.fRoot = nullptr;
+					aOtherList.fCount = 0;
+				}
+			}
+			return *this;
+		};       // move assignment operator
+		
+		void push_front( T&& aElement ) {
+			if (empty()) {
+				fRoot = new Node(std::move(aElement));
+			}
+			else {
+				Node* lNode = new Node(std::move(aElement));
+				fRoot->push_front(*lNode);
+				fRoot = lNode;
+			}
+			++fCount;
+		};			// move push_front
+		void push_back( T&& aElement ) {
+			if (empty()) {
+				fRoot = new Node(std::move(aElement));
+			}
+			else {
+				Node* lastNode = const_cast<Node*>(&fRoot->getPrevious());
+				lastNode->push_back(*new Node(std::move(aElement)));
+			}
+			++fCount;
+		};				// move push_back
+		};
+	\end{lstlisting}
+	\pagebreak
+	Terminal Result:
+	\begin{figure}[H]
+		\centering
+		\includegraphics{5.png}
+		\caption{Problem 5 Terminal Output}
+	\end{figure}
+	\section{Extra Helper}
+	The following is the contents related to Problem 4 and 5 in ListPS3.h creating helper:
+	\begin{lstlisting}[language=C++]
+		void clear() // helper to prevent using this->~List();
+		{
+			while (fRoot != nullptr)
+			{
+				remove(**fRoot);
+			}
+		}
+	\end{lstlisting}
+\end{document}
