@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/xerox/Documents/HX01-COS30008-Data Structures and Patterns/Problem Set 4/cmake-build-debug",
+  "command": "/usr/bin/c++ -I\"/home/xerox/Documents/HX01-COS30008-Data Structures and Patterns/Problem Set 4/.\" -g -std=gnu++14 -fdiagnostics-color=always -o CMakeFiles/Problem_Set_4.dir/Main.cpp.o -c \"/home/xerox/Documents/HX01-COS30008-Data Structures and Patterns/Problem Set 4/Main.cpp\"",
+  "file": "/home/xerox/Documents/HX01-COS30008-Data Structures and Patterns/Problem Set 4/Main.cpp",
+  "output": "/home/xerox/Documents/HX01-COS30008-Data Structures and Patterns/Problem Set 4/cmake-build-debug/CMakeFiles/Problem_Set_4.dir/Main.cpp.o"
+}
+]
